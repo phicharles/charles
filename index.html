@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026-02-26 미팅 결과 보고서</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Professional -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: High-level meeting info and attendees.
+         2. Executive Summary (The Pivot): Interactive comparison of WebRTC vs Three.js strategies using a Radar Chart to show trade-offs clearly.
+         3. Concept Gallery: Cards for new game ideas (Runner, Balance, Shooting).
+         4. Feedback Tracker: Interactive list of LGE requests (Action Items) and Risks.
+         5. Roadmap: Visual timeline for the next month.
+         A language toggle is added to allow seamless switching between Korean and English versions.
+    -->
+    
+    <!-- Visualization & Content Choices:
+         1. Tech Comparison Radar Chart: Goal: Compare. Method: Chart.js Radar. Interaction: Toggle datasets and dynamic language labels.
+         2. Concept Cards: Goal: Inform. Method: HTML/Tailwind Grid.
+         3. Timeline: Goal: Change/Process. Method: HTML/CSS Vertical line.
+         NO SVG/Mermaid used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@400;600;700&display=swap');
+        
+        :root {
+            --font-main: 'Noto Sans KR', 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: #f5f5f4; /* stone-100 */
+            color: #1c1917; /* stone-900 */
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Chart Container Styles */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e7e5e4; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a8a29e; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #78716c; 
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation / Header -->
+    <nav class="bg-stone-800 text-stone-100 shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold tracking-tight" data-i18n="nav-title">Phigolf Project Report</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="hidden md:flex items-baseline space-x-4">
+                        <a href="#summary" class="hover:bg-stone-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" data-i18n="nav-summary">개요</a>
+                        <a href="#strategy" class="hover:bg-stone-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" data-i18n="nav-strategy">전략 변화</a>
+                        <a href="#ideas" class="hover:bg-stone-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" data-i18n="nav-ideas">신규 아이디어</a>
+                        <a href="#feedback" class="hover:bg-stone-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" data-i18n="nav-feedback">LG 피드백</a>
+                        <a href="#timeline" class="hover:bg-stone-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" data-i18n="nav-timeline">일정</a>
+                    </div>
+                    <!-- Language Toggle -->
+                    <button onclick="toggleLanguage()" class="bg-stone-700 hover:bg-stone-600 border border-stone-600 px-3 py-1 rounded-full text-xs font-bold transition-all flex items-center gap-2">
+                        🌐 <span id="langLabel">English</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-5xl space-y-12">
+
+        <!-- Section 1: Hero / Summary -->
+        <section id="summary" class="bg-white rounded-2xl shadow-sm p-8 border-l-8 border-stone-600">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-stone-800 mb-2" data-i18n="hero-title">미팅 결과 보고서</h1>
+                    <p class="text-stone-500 font-medium" data-i18n="hero-subtitle">2026년 2월 26일 | Phinetworks & LG Electronics</p>
+                </div>
+                <div class="mt-4 md:mt-0 bg-stone-100 px-4 py-2 rounded-full text-sm font-semibold text-stone-600" data-i18n="status-badge">
+                    상태: R&D 전환 단계
+                </div>
+            </div>
+            
+            <p class="text-stone-700 leading-relaxed mb-8" data-i18n="hero-desc">
+                본 보고서는 파이네트워크와 LG전자 간의 미팅 내용을 정리한 인터랙티브 문서입니다. 
+                WebRTC 기반 데모의 성과와 한계를 검토하고, 비용 효율적인 Three.js 웹 기술로의 전환 전략 및 신규 게임 아이디어를 포함하고 있습니다.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-stone-50 p-5 rounded-xl border border-stone-200">
+                    <h3 class="text-sm uppercase tracking-wide text-stone-500 font-bold mb-3">Phinetworks</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white text-stone-800 shadow-sm border border-stone-100">👤 Charles</span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white text-stone-800 shadow-sm border border-stone-100">👤 Tselmeg</span>
+                    </div>
+                </div>
+                <div class="bg-stone-50 p-5 rounded-xl border border-stone-200">
+                    <h3 class="text-sm uppercase tracking-wide text-stone-500 font-bold mb-3">LG Electronics</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white text-stone-800 shadow-sm border border-stone-100">👤 안경환 (An Kinhwan)</span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white text-stone-800 shadow-sm border border-stone-100">👤 황인호 (Tiger Inho Hwang)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Strategy Pivot -->
+        <section id="strategy" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800 flex items-center gap-2">
+                    <span class="text-amber-600 text-xl">⚡</span> <span data-i18n="strategy-title">전략적 전환: WebRTC vs Three.js</span>
+                </h2>
+                <p class="text-stone-600 mt-2" data-i18n="strategy-desc">
+                    WebRTC의 기술적 완성도는 확인되었으나, 상용화를 위한 비용 문제로 인해 Three.js 기반 웹 앱으로 R&D 방향을 전환합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-white p-6 rounded-2xl shadow-sm">
+                <div class="w-full flex flex-col items-center">
+                    <div class="chart-container">
+                        <canvas id="techComparisonChart"></canvas>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-2 text-center" data-i18n="chart-footnote">* 점수가 높을수록 해당 속성이 강함 (비용은 높음이 부정적일 수 있음)</p>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="group p-4 rounded-xl border-l-4 border-blue-400 bg-blue-50/50 hover:bg-blue-50 transition-colors cursor-pointer" onclick="updateInfo('webrtc')">
+                        <h3 class="font-bold text-stone-800 flex justify-between">
+                            <span data-i18n="card-webrtc-title">기존: WebRTC Cloud Gaming</span>
+                            <span class="text-xs font-normal bg-blue-200 text-blue-800 px-2 py-1 rounded">High Spec</span>
+                        </h3>
+                        <p class="text-sm text-stone-600 mt-2" data-i18n="card-webrtc-desc">
+                            Unity 엔진의 고품질 그래픽을 제공하지만, 클라우드 서버 운영 비용이 매우 높아 상용화 수익성에 한계가 있음.
+                        </p>
+                    </div>
+
+                    <div class="group p-4 rounded-xl border-l-4 border-green-500 bg-green-50/50 hover:bg-green-50 transition-colors cursor-pointer" onclick="updateInfo('threejs')">
+                        <h3 class="font-bold text-stone-800 flex justify-between">
+                            <span data-i18n="card-threejs-title">신규: Web-based Three.js</span>
+                            <span class="text-xs font-normal bg-green-200 text-green-800 px-2 py-1 rounded">Cost Effective</span>
+                        </h3>
+                        <p class="text-sm text-stone-600 mt-2" data-i18n="card-threejs-desc">
+                            스마트 TV에서 직접 실행되어 별도 서버 비용이 없음. 그래픽 충실도는 낮아지나 접근성과 수익성이 대폭 개선됨.
+                        </p>
+                    </div>
+
+                    <div id="techDetailPanel" class="text-sm bg-stone-100 p-4 rounded-lg text-stone-700 animate-pulse" data-i18n="click-prompt">
+                        차트나 카드를 클릭하여 상세 정보를 확인하세요.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: New Ideas -->
+        <section id="ideas" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800 flex items-center gap-2">
+                    <span class="text-indigo-600 text-xl">💡</span> <span data-i18n="ideas-title">신규 아이디어 제안</span>
+                </h2>
+                <p class="text-stone-600 mt-2" data-i18n="ideas-desc">
+                    웹 기반 기술과 LG 매직 리모컨/아날로그 도구를 결합한 새로운 캐주얼 게임 컨셉입니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 card-hover flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-2xl mb-4">🏃</div>
+                    <h3 class="font-bold text-lg text-stone-800 mb-2" data-i18n="game-1-title">러닝 액션 게임</h3>
+                    <p class="text-sm text-stone-600" data-i18n="game-1-desc">Temple Run 스타일. 리모컨을 활용한 직관적인 조작과 속도감 있는 플레이.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 card-hover flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl mb-4">🏄</div>
+                    <h3 class="font-bold text-lg text-stone-800 mb-2" data-i18n="game-2-title">밸런스 게임</h3>
+                    <p class="text-sm text-stone-600" data-i18n="game-2-desc">서핑 또는 비행 시뮬레이션. 균형 감각을 활용한 체험형 콘텐츠.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 card-hover flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center text-2xl mb-4">🎯</div>
+                    <h3 class="font-bold text-lg text-stone-800 mb-2" data-i18n="game-3-title">슈팅 게임</h3>
+                    <p class="text-sm text-stone-600" data-i18n="game-3-desc">매직 리모컨의 포인팅 기능을 극대화한 타겟 슈팅 게임.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: LGE Feedback -->
+        <section id="feedback" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800 flex items-center gap-2">
+                    <span class="text-orange-600 text-xl">📝</span> <span data-i18n="feedback-title">LG전자 피드백 및 요청사항</span>
+                </h2>
+                <p class="text-stone-600 mt-2" data-i18n="feedback-desc">
+                    미팅에서 논의된 주요 요청사항과 우려사항입니다.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden border border-stone-200">
+                <div class="divide-y divide-stone-100">
+                    <div class="p-6 flex items-start gap-4 hover:bg-stone-50 transition-colors">
+                        <div class="flex-shrink-0 mt-1"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold text-sm">1</span></div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-stone-800" data-i18n="req-1-title">교차 시연 (Cross-Demo)</h4>
+                            <p class="text-sm text-stone-600 mt-1" data-i18n="req-1-desc">WebRTC 방식과 Three.js 방식의 데모 버전을 모두 준비하여 비교 시연 필요.</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-start gap-4 hover:bg-stone-50 transition-colors">
+                        <div class="flex-shrink-0 mt-1"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold text-sm">2</span></div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-stone-800" data-i18n="req-2-title">UI 개선 (Control Panel Hide)</h4>
+                            <p class="text-sm text-stone-600 mt-1" data-i18n="req-2-desc">시연 몰입감을 위해 화면상의 개발용 컨트롤 패널을 숨기는 기능 구현.</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-start gap-4 hover:bg-stone-50 transition-colors">
+                        <div class="flex-shrink-0 mt-1"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold text-sm">3</span></div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-stone-800" data-i18n="req-3-title">장비 활용 시연</h4>
+                            <p class="text-sm text-stone-600 mt-1" data-i18n="req-3-desc">파이골프 센서와 연습스틱(스윙트레이너)을 연동한 시연 희망. (최소 실물 전시 필수)</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-start gap-4 bg-red-50/30 hover:bg-red-50/50 transition-colors">
+                        <div class="flex-shrink-0 mt-1"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-red-100 text-red-600 font-bold text-sm">!</span></div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-red-800" data-i18n="risk-1-title">운영 리스크: 라이선스 비용</h4>
+                            <p class="text-sm text-red-700 mt-1" data-i18n="risk-1-desc">
+                                장기적으로 골프 코스 맵 개수가 증가할 경우, 라이선스 비용 부담으로 인한 운영 지속 가능성에 대한 우려 표명.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Timeline -->
+        <section id="timeline" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800 flex items-center gap-2">
+                    <span class="text-purple-600 text-xl">📅</span> <span data-i18n="timeline-title">향후 일정</span>
+                </h2>
+            </div>
+
+            <div class="relative pl-8 border-l-2 border-stone-200 space-y-8">
+                <div class="relative">
+                    <div class="absolute -left-[41px] bg-stone-800 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs border-4 border-stone-100">✓</div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200">
+                        <span class="text-xs font-bold text-stone-400 uppercase">2026. 02. 26</span>
+                        <h4 class="font-bold text-stone-800" data-i18n="step-1-title">킥오프 미팅 완료</h4>
+                        <p class="text-sm text-stone-600" data-i18n="step-1-desc">현황 공유 및 R&D 방향성 전환 합의</p>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute -left-[41px] bg-blue-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs border-4 border-stone-100 animate-pulse">⚙️</div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-blue-100 ring-2 ring-blue-50">
+                        <span class="text-xs font-bold text-blue-500 uppercase">Current Phase</span>
+                        <h4 class="font-bold text-stone-800" data-i18n="step-2-title">데모 개발 (Web + Three.js)</h4>
+                        <p class="text-sm text-stone-600" data-i18n="step-2-desc">Three.js 최적화, UI 숨김 기능, 센서 연동 테스트</p>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute -left-[41px] bg-stone-300 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs border-4 border-stone-100">📅</div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-stone-200 opacity-80">
+                        <span class="text-xs font-bold text-stone-400 uppercase">2026. 03. 25 (EST)</span>
+                        <h4 class="font-bold text-stone-800" data-i18n="step-3-title">2차 데모 시연</h4>
+                        <p class="text-sm text-stone-600" data-i18n="step-3-desc">WebRTC vs Three.js 비교 시연</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-12 py-8 border-t border-stone-200 text-center text-stone-500 text-sm">
+            <p data-i18n="footer">Generated based on Meeting Minutes dated Feb 26, 2026.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // Multi-language Data
+        const translations = {
+            ko: {
+                "nav-title": "Phigolf Project Report",
+                "nav-summary": "개요", "nav-strategy": "전략 변화", "nav-ideas": "신규 아이디어", "nav-feedback": "LG 피드백", "nav-timeline": "일정",
+                "hero-title": "미팅 결과 보고서", "hero-subtitle": "2026년 2월 26일 | Phinetworks & LG Electronics", "status-badge": "상태: R&D 전환 단계",
+                "hero-desc": "본 보고서는 파이네트워크와 LG전자 간의 미팅 내용을 정리한 인터랙티브 문서입니다. WebRTC 기반 데모의 성과와 한계를 검토하고, 비용 효율적인 Three.js 웹 기술로의 전환 전략 및 신규 게임 아이디어를 포함하고 있습니다.",
+                "strategy-title": "전략적 전환: WebRTC vs Three.js", "strategy-desc": "WebRTC의 기술적 완성도는 확인되었으나, 상용화를 위한 비용 문제로 인해 Three.js 기반 웹 앱으로 R&D 방향을 전환합니다.",
+                "chart-footnote": "* 점수가 높을수록 해당 속성이 강함 (비용은 높음이 부정적일 수 있음)",
+                "card-webrtc-title": "기존: WebRTC Cloud Gaming", "card-webrtc-desc": "Unity 엔진의 고품질 그래픽을 제공하지만, 클라우드 서버 운영 비용이 매우 높아 상용화 수익성에 한계가 있음.",
+                "card-threejs-title": "신규: Web-based Three.js", "card-threejs-desc": "스마트 TV에서 직접 실행되어 별도 서버 비용이 없음. 그래픽 충실도는 낮아지나 접근성과 수익성이 대폭 개선됨.",
+                "click-prompt": "차트나 카드를 클릭하여 상세 정보를 확인하세요.",
+                "ideas-title": "신규 아이디어 제안", "ideas-desc": "웹 기반 기술과 LG 매직 리모컨/아날로그 도구를 결합한 새로운 캐주얼 게임 컨셉입니다.",
+                "game-1-title": "러닝 액션 게임", "game-1-desc": "Temple Run 스타일. 리모컨을 활용한 직관적인 조작과 속도감 있는 플레이.",
+                "game-2-title": "밸런스 게임", "game-2-desc": "서핑 또는 비행 시뮬레이션. 균형 감각을 활용한 체험형 콘텐츠.",
+                "game-3-title": "슈팅 게임", "game-3-desc": "매직 리모컨의 포인팅 기능을 극대화한 타겟 슈팅 게임.",
+                "feedback-title": "LG전자 피드백 및 요청사항", "feedback-desc": "미팅에서 논의된 주요 요청사항과 우려사항입니다.",
+                "req-1-title": "교차 시연 (Cross-Demo)", "req-1-desc": "WebRTC 방식과 Three.js 방식의 데모 버전을 모두 준비하여 비교 시연 필요.",
+                "req-2-title": "UI 개선 (Control Panel Hide)", "req-2-desc": "시연 몰입감을 위해 화면상의 개발용 컨트롤 패널을 숨기는 기능 구현.",
+                "req-3-title": "장비 활용 시연", "req-3-desc": "파이골프 센서와 연습스틱(스윙트레이너)을 연동한 시연 희망. (최소 실물 전시 필수)",
+                "risk-1-title": "운영 리스크: 라이선스 비용", "risk-1-desc": "장기적으로 골프 코스 맵 개수가 증가할 경우, 라이선스 비용 부담으로 인한 운영 지속 가능성에 대한 우려 표명.",
+                "timeline-title": "향후 일정", "step-1-title": "킥오프 미팅 완료", "step-1-desc": "현황 공유 및 R&D 방향성 전환 합의",
+                "step-2-title": "데모 개발 (Web + Three.js)", "step-2-desc": "Three.js 최적화, UI 숨김 기능, 센서 연동 테스트",
+                "step-3-title": "2차 데모 시연", "step-3-desc": "WebRTC vs Three.js 비교 시연",
+                "footer": "2026년 2월 26일 미팅록을 기반으로 생성됨.",
+                "chart-labels": ['Visual Quality (그래픽)', 'Cost Efficiency (비용효율)', 'Accessibility (접근성)']
+            },
+            en: {
+                "nav-title": "Phigolf Project Report",
+                "nav-summary": "Summary", "nav-strategy": "Strategy", "nav-ideas": "Ideas", "nav-feedback": "Feedback", "nav-timeline": "Timeline",
+                "hero-title": "Meeting Result Report", "hero-subtitle": "Feb 26, 2026 | Phinetworks & LG Electronics", "status-badge": "Status: R&D Pivot Phase",
+                "hero-desc": "This report summarizes the meeting between Phinetworks and LG Electronics. It reviews the WebRTC demo results and outlines the pivot to Three.js web technology for cost efficiency.",
+                "strategy-title": "Strategic Pivot: WebRTC vs Three.js", "strategy-desc": "While WebRTC is functional, high cloud costs led to a shift toward Three.js-based web applications.",
+                "chart-footnote": "* Higher score means stronger attribute (High cost can be negative).",
+                "card-webrtc-title": "Legacy: WebRTC Cloud Gaming", "card-webrtc-desc": "Provides Unity-level high-quality graphics, but has high operational costs and low profitability.",
+                "card-threejs-title": "New: Web-based Three.js", "card-threejs-desc": "Runs directly on Smart TVs with zero cloud server cost. Improved accessibility and business viability.",
+                "click-prompt": "Click charts or cards to see detailed information.",
+                "ideas-title": "New Concept Proposals", "ideas-desc": "Casual game concepts combining web tech with the LG Magic Remote and analog tools.",
+                "game-1-title": "Runner Action Game", "game-1-desc": "Temple Run style gameplay with intuitive remote controls and high-speed action.",
+                "game-2-title": "Balance Game", "game-2-desc": "Surfing or flight simulation focusing on balance and physical interaction.",
+                "game-3-title": "Shooting Game", "game-3-desc": "A target shooting game maximizing the pointer functionality of the Magic Remote.",
+                "feedback-title": "LGE Feedback & Requests", "feedback-desc": "Key requests and operational concerns discussed during the meeting.",
+                "req-1-title": "Cross-Demo Comparison", "req-1-desc": "Prepare demos for both WebRTC and Three.js versions for comparative analysis.",
+                "req-2-title": "UI Improvement (Hide Panel)", "req-2-desc": "Implement a feature to hide the dev control panel UI for immersive demonstration.",
+                "req-3-title": "Hardware Integration", "req-3-desc": "LGE hopes to see Phigolf sensors and swing trainers used in the demo (Physical display is a must).",
+                "risk-1-title": "Risk: Licensing Costs", "risk-1-desc": "Concern regarding long-term operational sustainability due to licensing fees as course maps increase.",
+                "timeline-title": "Roadmap", "step-1-title": "Kick-off Meeting", "step-1-desc": "Aligned on project status and R&D pivot strategy.",
+                "step-2-title": "Demo Dev (Web + Three.js)", "step-2-desc": "Three.js optimization, UI feature dev, and sensor integration testing.",
+                "step-3-title": "2nd Demo Session", "step-3-desc": "Side-by-side comparison of WebRTC vs Three.js.",
+                "footer": "Generated based on Meeting Minutes dated Feb 26, 2026.",
+                "chart-labels": ['Visual Quality', 'Cost Efficiency', 'Accessibility']
+            }
+        };
+
+        let currentLang = 'ko';
+        let myChart = null;
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ko' ? 'en' : 'ko';
+            document.getElementById('langLabel').innerText = currentLang === 'ko' ? 'English' : '한국어';
+            updateUI();
+        }
+
+        function updateUI() {
+            const t = translations[currentLang];
+            // Update Text Elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.innerText = t[key];
+            });
+
+            // Update Tech Detail Panel Prompt if pulse is still there
+            const panel = document.getElementById('techDetailPanel');
+            if (panel.classList.contains('animate-pulse')) {
+                panel.innerText = t['click-prompt'];
+            } else {
+                // Re-trigger updateInfo to refresh text if panel was already used
+                const lastTech = panel.getAttribute('data-last-tech');
+                if (lastTech) updateInfo(lastTech);
+            }
+
+            // Update Chart Labels
+            if (myChart) {
+                myChart.data.labels = t['chart-labels'];
+                myChart.update();
+            }
+        }
+
+        // Tech Info Data
+        const techDetails = {
+            webrtc: {
+                ko: { title: "WebRTC Cloud Gaming", desc: "고품질 그래픽(Unity)이 가능하지만 클라우드 서버 비용으로 인해 상용화 시 수익성이 낮음." },
+                en: { title: "WebRTC Cloud Gaming", desc: "Unity-level visuals possible, but high server costs lead to low commercial profitability." }
+            },
+            threejs: {
+                ko: { title: "Web-based Three.js", desc: "스마트 TV 브라우저에서 직접 실행되어 서버 비용이 전무함. 운영 효율성이 매우 높음." },
+                en: { title: "Web-based Three.js", desc: "Runs directly on TV browser with zero server costs. Extremely high operational efficiency." }
+            }
+        };
+
+        function updateInfo(techKey) {
+            const panel = document.getElementById('techDetailPanel');
+            panel.setAttribute('data-last-tech', techKey);
+            const data = techDetails[techKey][currentLang];
+            
+            panel.classList.remove('animate-pulse');
+            let borderColor = techKey === 'webrtc' ? 'border-blue-500' : 'border-green-500';
+            let bgColor = techKey === 'webrtc' ? 'bg-blue-50' : 'bg-green-50';
+            panel.className = `text-sm p-4 rounded-lg text-stone-700 transition-all duration-300 border-l-4 ${borderColor} ${bgColor}`;
+            panel.innerHTML = `<h4 class="font-bold mb-1">${data.title}</h4><p>${data.desc}</p>`;
+        }
+
+        // Initialize Chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('techComparisonChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: translations[currentLang]['chart-labels'],
+                    datasets: [
+                        { label: 'WebRTC Cloud', data: [90, 20, 95], fill: true, backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: 'rgb(59, 130, 246)' },
+                        { label: 'Three.js Web', data: [60, 95, 90], fill: true, backgroundColor: 'rgba(34, 197, 94, 0.2)', borderColor: 'rgb(34, 197, 94)' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { r: { suggestedMin: 0, suggestedMax: 100, pointLabels: { font: { size: 12, family: "'Noto Sans KR', sans-serif", weight: 'bold' } } } },
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+            updateUI(); // Set initial language UI
+        });
+    </script>
+</body>
+</html>
